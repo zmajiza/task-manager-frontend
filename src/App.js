@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API = "https://task-manager-backend-ryya.onrender.com/tasks";
+const API = "http://task-manager-backend-env.eba-etpewczm.eu-north-1.elasticbeanstalk.com/tasks";
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -20,37 +20,58 @@ function App() {
   }, []);
 
   const addTask = async () => {
-    if (!title) return;
-    await axios.post(API, { title });
+  try {
+    if (!title.trim()) return;
+
+    const res = await axios.post(API, {
+      title: title.trim(),
+    });
+
+    console.log("Added:", res.data);
+
     setTitle("");
     fetchTasks();
-  };
+  } catch (err) {
+    console.error("ADD FAILED:", err.response?.data || err.message);
+  }
+};
 
   const deleteTask = async (id) => {
+  try {
     await axios.delete(`${API}/${id}`);
     fetchTasks();
-  };
+  } catch (err) {
+    console.error("Delete failed:", err);
+  }
+};
 
-  const startEdit = (task) => {
-    setEditingId(task.id);
-    setEditText(task.title);
-  };
+const startEdit = (task) => {
+  setEditingId(task.id);   // or task._id (check your backend)
+  setEditText(task.title);
+};
 
   const saveEdit = async (id) => {
-  await axios.patch(`${API}/${id}`, {
-    title: editText,
-  });
+  try {
+    await axios.patch(`${API}/${id}`, {
+      title: editText,
+    });
 
-  setEditingId(null);
-  setEditText("");
-  fetchTasks();
+    setEditingId(null);
+    setEditText("");
+    fetchTasks();
+  } catch (err) {
+    console.error("Edit failed:", err);
+  }
 };
 
  const toggleTask = async (id) => {
-  await axios.patch(`${API}/${id}/toggle`);
-  fetchTasks();
+  try {
+    await axios.patch(`${API}/${id}/toggle`);
+    fetchTasks();
+  } catch (err) {
+    console.error("Toggle failed:", err);
+  }
 };
-
 
 useEffect(() => {
   document.body.style.backgroundColor = dark ? "#121212" : "#ffffff";
